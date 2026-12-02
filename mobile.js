@@ -62,17 +62,17 @@
   document.body.append(cover, top);
   root.classList.add('cover-on');
 
-// ===== BLOB GOOEY SU CANVAS 2D (COMPATIBILE SAFARI IOS + 60 FPS) =====
+// ===== BLOB GOOEY SU CANVAS 2D (LISCIO + FUSIONE MORBIDA SU IOS) =====
   const canvas = document.getElementById('cover-blobs-canvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const ctx = canvas.getContext('2d');
   let cw = 0, ch = 0, blobAnimId = null;
-  const SCALE = 0.45;
+  const SCALE = 0.5;
 
   function resizeCanvas() {
     cw = window.innerWidth;
     ch = window.innerHeight;
-    canvas.width = Math.floor(cw * SCALE);
-    canvas.height = Math.floor(ch * SCALE);
+    canvas.width = cw;
+    canvas.height = ch;
     canvas.style.width = cw + 'px';
     canvas.style.height = ch + 'px';
     canvas.style.position = 'absolute';
@@ -90,18 +90,19 @@
     vy: (Math.random() - 0.5) * 0.45
   }));
 
-  // Pre-renderizziamo un singolo blob sfumato su una sprite offscreen (velocissimo su iOS!)
-  const SPRITE_SIZE = 128;
+  // Sprite con sfumatura ampia per generare ponti gooey elastici
+  const SPRITE_SIZE = 160;
   const sprite = document.createElement('canvas');
   sprite.width = SPRITE_SIZE;
   sprite.height = SPRITE_SIZE;
   const sctx = sprite.getContext('2d');
   const grad = sctx.createRadialGradient(
-    SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE * 0.12,
+    SPRITE_SIZE / 2, SPRITE_SIZE / 2, 0,
     SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE * 0.5
   );
   grad.addColorStop(0, 'rgba(59, 110, 75, 1)');
-  grad.addColorStop(0.55, 'rgba(59, 110, 75, 0.65)');
+  grad.addColorStop(0.38, 'rgba(59, 110, 75, 0.72)');
+  grad.addColorStop(0.7, 'rgba(59, 110, 75, 0.25)');
   grad.addColorStop(1, 'rgba(59, 110, 75, 0)');
   sctx.fillStyle = grad;
   sctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
@@ -110,8 +111,8 @@
   const octx = off.getContext('2d', { willReadFrequently: true });
 
   function renderBlobs() {
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = Math.floor(cw * SCALE);
+    const h = Math.floor(ch * SCALE);
     if (off.width !== w || off.height !== h) {
       off.width = w;
       off.height = h;
@@ -126,7 +127,7 @@
       if (b.x < cw * 0.15 || b.x > cw * 0.85) b.vx *= -1;
       if (b.y < ch * 0.10 || b.y > ch * 0.86) b.vy *= -1;
 
-      const drawSize = b.r * 2.6 * SCALE;
+      const drawSize = b.r * 3.4 * SCALE;
       octx.drawImage(
         sprite,
         b.x * SCALE - drawSize * 0.5,
@@ -136,11 +137,10 @@
       );
     }
 
-    // Gooey metaball con anti-aliasing morbido (zero pixelatura!)
     const img = octx.getImageData(0, 0, w, h);
     const data = img.data;
-    const LOW = 115;
-    const HIGH = 138;
+    const LOW = 118;
+    const HIGH = 148;
 
     for (let i = 0; i < data.length; i += 4) {
       const a = data[i + 3];
@@ -151,7 +151,6 @@
         data[i + 1] = 110;
         data[i + 2] = 75;
         if (a < HIGH) {
-          // Transizione morbida sul bordo (anti-aliasing)
           const t = (a - LOW) / (HIGH - LOW);
           data[i + 3] = Math.round(t * t * (3 - 2 * t) * 245);
         } else {
@@ -159,55 +158,13 @@
         }
       }
     }
-    ctx.putImageData(img, 0, 0);
-    blobAnimId = requestAnimationFrame(renderBlobs);
-  }
-  blobAnimId = requestAnimationFrame(renderBlobs);
+    octx.putImageData(img, 0, 0);
 
-  // Buffer offscreen per calcolare l'alpha threshold (effetto metaball netto senza alterare lo sfondo #F4EFE6)
-  const thresholdCanvas = document.createElement('canvas');
-  const thresholdCtx = thresholdCanvas.getContext('2d');
+    // Disegna sul canvas principale a risoluzione piena (attiva lo smoothing GPU!)
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(off, 0, 0, cw, ch);
 
-  function renderBlobs() {
-    const w = canvas.width;
-    const h = canvas.height;
-    if (thresholdCanvas.width !== w || thresholdCanvas.height !== h) {
-      thresholdCanvas.width = w;
-      thresholdCanvas.height = h;
-    }
-
-    thresholdCtx.clearRect(0, 0, w, h);
-    thresholdCtx.filter = 'blur(11px)';
-    thresholdCtx.fillStyle = '#3b6e4b';
-
-    for (let i = 0; i < blobs.length; i++) {
-      const b = blobs[i];
-      b.x += b.vx;
-      b.y += b.vy;
-      if (b.x < cw * 0.14 || b.x > cw * 0.86) b.vx *= -1;
-      if (b.y < ch * 0.08 || b.y > ch * 0.88) b.vy *= -1;
-
-      thresholdCtx.beginPath();
-      thresholdCtx.arc(b.x * 0.5, b.y * 0.5, b.r * 0.5, 0, Math.PI * 2);
-      thresholdCtx.fill();
-    }
-    thresholdCtx.filter = 'none';
-
-    // Threshold alpha identico a feColorMatrix 25 -10
-    const img = thresholdCtx.getImageData(0, 0, w, h);
-    const data = img.data;
-    for (let i = 0; i < data.length; i += 4) {
-      const a = data[i + 3];
-      if (a > 105) {
-        data[i] = 59;     // R (#3b6e4b)
-        data[i + 1] = 110; // G
-        data[i + 2] = 75;  // B
-        data[i + 3] = Math.min(255, (a - 105) * 18);
-      } else {
-        data[i + 3] = 0;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
     blobAnimId = requestAnimationFrame(renderBlobs);
   }
   blobAnimId = requestAnimationFrame(renderBlobs);
