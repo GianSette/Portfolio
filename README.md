@@ -1,47 +1,40 @@
-Gianluca Frassoni — Personal Portfolio
+# Gianluca Frassoni | Portfolio
 
-A custom, interactive desktop-first portfolio built with vanilla HTML5, CSS3, JavaScript (ES6+), and D3.js. Designed to showcase my work across frontend engineering, UI/UX design, data visualization, and creative development.
+<h3>Frontend development, UI/UX design, and interactive data visualization.</h3>
 
-🔗 Live Website: giansette.github.io/Portfolio/
+**[Live Website](https://giansette.github.io/90-s-portfolio/)**
 
-✨ Key Features
+---
 
-Custom Preloader & Interactive Cover: Full asset preloading with a smooth progress bar and an interactive reveal transition into the main desktop view.
+## Overview
 
-Organic Lava-Lamp Background: Real-time SVG metaball physics powered by D3.js using Gaussian blur and color matrix filters.
+Personal portfolio website built from scratch using vanilla web technologies and custom interactive graphics. Designed to showcase selected works across UI/UX redesign, interactive data visualization, and software development.
 
-Kinetic Project Wheel (Recent Works): A physics-driven, curved carousel supporting pointer drag, mouse wheel scrolling, and keyboard navigation (Arrow keys + Enter).
+---
 
-Tailored Project Showcases:
+## Key Features
 
-Exerplaza: Interactive moodboard with zoomable lightbox gallery, animated transitions, and thesis/rebranding breakdown.
+* **Interactive Cover & Preloader:** Custom gooey SVG/D3.js fluid animation with real-time asset preloading and smooth transition into the main interface.
+* **Dynamic Background & Physics:** Real-time D3.js lava lamp simulation and interactive node-network constellation canvas in the testimonials section.
+* **Interactive Project Wheel:** Physics-based draggable and scrollable project carousel with custom layouts for each featured project:
+  * **Exerplaza:** Thesis & internship redesign with an interactive corkboard gallery and lightbox zoom.
+  * **Dungeon Crawler:** Retro Windows 98 desktop environment with draggable windows, notepad, and screenshot viewer.
+  * **Eleonora Frassoni Website:** Custom hero layout featuring a real-time procedural ASCII-art fox animation rendered on HTML5 Canvas.
+  * **Personal Projects:** Interactive notebook/folder showcase for graphic design and fan-made artworks.
+* **Reviews & Contact:** Interactive star-constellation testimonial viewer paired with an asynchronous review submission form (FormSubmit) and one-click email copy.
 
-Dungeon Crawler: Fully functional Windows 98 desktop environment simulation featuring draggable windows, taskbar management, Notepad lore, and an image viewer.
+---
 
-Personal Projects: Interactive notebook/folder exploration for graphic design and fan-made editorial work.
+## Tech Stack
 
-Custom Project Layouts: Dedicated full-screen showcase with a custom procedural ASCII fox animation rendered on HTML5 <canvas>.
+* **Core:** HTML5, CSS3 (Custom Properties, Grid/Flexbox, Keyframe & Web Animations API), Vanilla JavaScript (ES6+)
+* **Graphics & Visualization:** D3.js v7 (SVG Gooey Filters & Physics), HTML5 Canvas 2D
+* **Typography:** *Averia Serif Libre* & *Gloria Hallelujah* (Google Fonts)
+* **Hosting & Forms:** GitHub Pages, FormSubmit
 
-Interactive Constellation (What people say about me): Node-link particle network reacting to cursor proximity, paired with clickable stars that unroll mentorship reviews and a built-in review submission form powered by FormSubmit.
+---
 
-Privacy-First Design: Zero profiling or tracking cookies, lightweight localStorage consent management, and a built-in Privacy & Cookie Policy modal.
+## License & Copyright
 
-🛠️ Tech Stack
-
-Core: Semantic HTML5, Modern CSS3 (Custom Properties, Grid, Flexbox, Keyframe & Web Animations API), Vanilla JavaScript (Modular IIFEs)
-
-Graphics & Visualization: D3.js v7, HTML5 Canvas 2D API, Inline SVG
-
-Typography: Averia Serif Libre & Gloria Hallelujah via Google Fonts
-
-Forms: FormSubmit AJAX endpoint
-
-📬 Contact
-
-Email: gianlucafrassoni2000@gmail.com
-
-LinkedIn: Gianluca Frassoni
-
-GitHub: @GianSette
-
-© 2026 Gianluca Frassoni. All rights reserved. Code, custom illustrations, and visual assets are the intellectual property of the author and may not be reproduced or redistributed without permission.
+© 2026 Gianluca Frassoni. All rights reserved.  
+The design, source code, and original visual assets in this repository are the intellectual property of the author and may not be copied, redistributed, or used without explicit permission.
