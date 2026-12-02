@@ -1,0 +1,207 @@
+:root {
+    --desk-bg: #F4EFE6;
+    --desk-text: #1C1E1C;
+    --desk-blob: #3b6e4b;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    background-color: var(--desk-bg);
+    color: var(--desk-text);
+    font-family: 'Averia Serif Libre', serif;
+    overflow: hidden;
+    height: 100dvh;
+    width: 100%;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================
+   COPERTINA MOBILE (IDENTICA AL DESKTOP)
+   ========================================= */
+#cover {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    background-color: var(--desk-bg);
+    overflow: hidden;
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.7s;
+}
+
+html:not(.cover-on) #cover {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#cover-blobs {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.95;
+}
+
+/* Pulsante Preloader compatto ed italic */
+.cover-open {
+    position: fixed;
+    left: 50%;
+    bottom: 12dvh;
+    transform: translateX(-50%);
+    z-index: 4010;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 156px;
+    height: 44px;
+    padding: 0 24px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 89, 0, 0.16);
+    color: #ff5900;
+    font-family: 'Averia Serif Libre', serif;
+    font-style: italic;
+    font-size: 0.98rem;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255, 89, 0, 0.25);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cover-open:disabled {
+    cursor: wait;
+}
+
+.cover-open.is-ready:active {
+    transform: translateX(-50%) scale(0.96);
+}
+
+.cover-open .co-fill {
+    position: absolute;
+    inset: 0;
+    background: #ff5900;
+    transform-origin: left center;
+    transform: scaleX(var(--progress, 0));
+    z-index: 1;
+}
+
+.cover-open .co-layer {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    z-index: 2;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.cover-open .co-base {
+    color: #ff5900;
+}
+
+.cover-open .co-invert {
+    position: absolute;
+    inset: 0;
+    color: #ffffff;
+    clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
+}
+
+/* Layer superiore con Logo + Firma */
+#cover-top {
+    position: fixed;
+    inset: 0;
+    z-index: 4005;
+    pointer-events: none;
+}
+
+.cover-word,
+.cover-sign-fx {
+    position: fixed;
+    left: 50%;
+    top: 44%;
+    transform: translate(-50%, -50%);
+    width: 88vw;
+    max-width: 400px;
+    aspect-ratio: calc(1 / var(--logo-r, 0.34));
+}
+
+.cover-word {
+    background-color: var(--desk-text);
+    -webkit-mask-image: url('Desktop/logo.png');
+    -webkit-mask-size: 100% auto;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-image: url('Desktop/logo.png');
+    mask-size: 100% auto;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+#cover-top.moving .cover-word {
+    left: 0;
+    top: 0;
+    transform: none;
+    transform-origin: 0 0;
+}
+
+.cover-sign-fx {
+    pointer-events: none;
+}
+
+.cover-sign {
+    position: absolute;
+    right: 1%;
+    top: 73%;
+    width: 34%;
+    aspect-ratio: calc(1 / var(--sign-r, 0.35));
+    background-color: #ff5900;
+    -webkit-mask-image: var(--sign-url, url('Desktop/firma.png'));
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: right top;
+    mask-image: var(--sign-url, url('Desktop/firma.png'));
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: right top;
+}
+
+/* =========================================
+   HOME MOBILE (DESTINAZIONE DEL LOGO GLIDE)
+   ========================================= */
+#mobile-view {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 100dvh;
+    padding: 22px 18px 0 18px;
+}
+
+.mobile-logo-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 72vw;
+    max-width: 310px;
+}
+
+.mobile-logo {
+    width: 100%;
+    aspect-ratio: calc(1 / var(--logo-r, 0.34));
+    background-color: var(--desk-text);
+    -webkit-mask-image: url('Desktop/logo.png');
+    -webkit-mask-size: 100% auto;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: left top;
+    mask-image: url('Desktop/logo.png');
+    mask-size: 100% auto;
+    mask-repeat: no-repeat;
+    mask-position: left top;
+}

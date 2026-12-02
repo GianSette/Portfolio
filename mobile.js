@@ -1,0 +1,235 @@
+/* ===== COPERTINA MOBILE (IDENTICA AL DESKTOP, PROPORZIONI MOBILE) ===== */
+(function () {
+
+  const root = document.documentElement;
+  const mobView = document.getElementById('mobile-view');
+  if (!mobView) return;
+
+  // Target finale del logo nella home mobile (dove atterra l'animazione glide)
+  mobView.innerHTML =
+    '<div class="mobile-logo-wrapper">' +
+      '<div class="mobile-logo" role="img" aria-label="Gianluca Frassoni"></div>' +
+    '</div>';
+
+  const cover = document.createElement('div');
+  cover.id = 'cover';
+  cover.innerHTML =
+    '<div id="cover-blobs"></div>' +
+    '<button type="button" class="cover-open is-preloader" disabled aria-busy="true">' +
+      '<span class="co-fill" aria-hidden="true"></span>' +
+      '<span class="co-layer co-base"><span class="co-txt">Please wait</span><b class="co-arr" style="display:none">&#8599;</b></span>' +
+      '<span class="co-layer co-invert" aria-hidden="true"><span class="co-txt">Please wait</span><b class="co-arr" style="display:none">&#8599;</b></span>' +
+    '</button>';
+
+  const top = document.createElement('div');
+  top.id = 'cover-top';
+  top.innerHTML = '<div class="cover-word"></div><div class="cover-sign-fx"><div class="cover-sign"></div></div>';
+
+  const logoTask = new Promise((resolve) => {
+    const probe = new Image();
+    probe.onload = () => {
+      root.style.setProperty('--logo-r', probe.naturalHeight / probe.naturalWidth);
+      if (probe.decode) probe.decode().then(resolve).catch(resolve);
+      else resolve();
+    };
+    probe.onerror = resolve;
+    probe.src = 'Desktop/logo.png';
+  });
+
+  const signTask = new Promise((resolve) => {
+    const sg = new Image();
+    sg.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = sg.naturalWidth; c.height = sg.naturalHeight;
+        const x = c.getContext('2d'); x.drawImage(sg, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data;
+        let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+        for (let y = 0; y < c.height; y++) for (let i = 0; i < c.width; i++) if (d[(y * c.width + i) * 4 + 3] > 20) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        const w = x1 - x0 + 1, h = y1 - y0 + 1, o = document.createElement('canvas'); o.width = w; o.height = h;
+        o.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, w, h);
+        root.style.setProperty('--sign-url', 'url(' + o.toDataURL() + ')'); root.style.setProperty('--sign-r', h / w);
+      } catch (e) { root.style.setProperty('--sign-r', sg.naturalHeight / sg.naturalWidth); }
+      resolve();
+    };
+    sg.onerror = resolve;
+    sg.src = 'Desktop/firma.png';
+  });
+
+  document.body.append(cover, top);
+  root.classList.add('cover-on');
+
+  // Stessi 10 blob verdi D3.js del desktop (raggio scalato per lo schermo mobile)
+  const svg = d3.select('#cover-blobs').append('svg').attr('width', '100%').attr('height', '100%').style('filter', 'url(#cover-gooey)');
+  const f = svg.append('defs').append('filter').attr('id', 'cover-gooey');
+  f.append('feGaussianBlur').attr('in', 'SourceGraphic').attr('stdDeviation', 20).attr('result', 'b');
+  f.append('feColorMatrix').attr('in', 'b').attr('mode', 'matrix').attr('values', '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 25 -10');
+  const bl = svg.selectAll('circle').data(d3.range(10)).enter().append('circle').attr('fill', 'var(--desk-blob)')
+    .attr('r', () => Math.random() * 28 + 34).attr('cx', () => (Math.random() * 60 + 20) + '%').attr('cy', () => (Math.random() * 80 + 10) + '%');
+  function drift() {
+    const el = d3.select(this);
+    const tx = Math.max(15, Math.min(85, parseFloat(el.attr('cx')) + (Math.random() * 24 - 12)));
+    el.transition().duration(Math.random() * 9000 + 11000).ease(d3.easeSinInOut)
+      .attr('cx', tx + '%').attr('cy', (Math.random() * 90 + 5) + '%').on('end', drift);
+  }
+  bl.each(function (d, i) { setTimeout(() => drift.call(this), i * 900); });
+
+  let assetsReady = false;
+  const btn = cover.querySelector('.cover-open');
+
+  function waitWorksData() {
+    return new Promise((resolve) => {
+      if (window.WORKS) return resolve();
+      const s = document.querySelector('script[src="works-data.js"]');
+      if (!s) return resolve();
+      s.addEventListener('load', resolve, { once: true });
+      s.addEventListener('error', resolve, { once: true });
+      setTimeout(resolve, 3500);
+    });
+  }
+
+  function decodeImage(url) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => {
+        if (im.decode) im.decode().then(resolve).catch(resolve);
+        else resolve();
+      };
+      im.onerror = resolve;
+      im.src = encodeURI(url);
+    });
+  }
+
+  function collectAllAssetUrls() {
+    const urls = new Set([
+      'Desktop/about.png',
+      'Desktop/me.png',
+      'Desktop/about-photo.png',
+      'Desktop/about-2.png',
+      'Desktop/about-3.png',
+      'Desktop/recent.png',
+      'Desktop/works.png',
+      'Desktop/spin-me.png',
+      'Desktop/what_people_says_bout_me.png',
+      'Desktop/write_a_review.png',
+      'Desktop/contact_me.png',
+      'Desktop/works/exerplaza.jpg',
+      'Desktop/works/dungeon-crawler.jpg',
+      'Desktop/works/personal-projects.jpg',
+      'Desktop/works/psychotherapist-website.jpg'
+    ]);
+
+    if (Array.isArray(window.WORKS)) {
+      window.WORKS.forEach((w) => {
+        if (w.cover) urls.add(w.cover);
+        if (w.bgImage) urls.add(w.bgImage);
+        if (w.banner) urls.add(w.banner);
+      });
+    }
+    return Array.from(urls);
+  }
+
+  let realProgress = 0.05;
+  let realDone = false;
+  let visualProgress = 0;
+  const loadStart = performance.now();
+  const MIN_DURATION = 1650;
+
+  async function runPreloader() {
+    await waitWorksData();
+    realProgress = 0.14;
+
+    const urls = collectAllAssetUrls();
+    const tasks = [
+      logoTask,
+      signTask,
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      ...urls.map(decodeImage)
+    ];
+
+    const total = Math.max(1, tasks.length);
+    let completed = 0;
+
+    await Promise.all(
+      tasks.map((task) =>
+        task.then(() => {
+          completed++;
+          realProgress = Math.min(1, 0.14 + (completed / total) * 0.86);
+        })
+      )
+    );
+
+    realProgress = 1;
+    realDone = true;
+  }
+
+  function animatePreloaderBar(now) {
+    const timeRatio = Math.min(1, (now - loadStart) / MIN_DURATION);
+    const cappedTarget = realDone ? timeRatio : Math.min(realProgress, timeRatio * 0.92);
+
+    visualProgress += (cappedTarget - visualProgress) * 0.18;
+    if (realDone && timeRatio >= 1 && visualProgress > 0.992) {
+      visualProgress = 1;
+    }
+
+    if (btn) {
+      btn.style.setProperty('--progress', (visualProgress * 100).toFixed(2) + '%');
+    }
+
+    if (visualProgress >= 1 && !assetsReady) {
+      assetsReady = true;
+      if (btn) {
+        btn.querySelectorAll('.co-txt').forEach((el) => { el.textContent = 'Open portfolio'; });
+        btn.querySelectorAll('.co-arr').forEach((el) => { el.style.display = 'inline'; });
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.classList.add('is-ready');
+      }
+      return;
+    }
+
+    requestAnimationFrame(animatePreloaderBar);
+  }
+
+  runPreloader();
+  requestAnimationFrame(animatePreloaderBar);
+
+  function glide(el, from, to, amp, rot, dur) {
+    const s = to.width / from.width, dx = to.left - from.left, dy = to.top - from.top, kf = [];
+    for (let i = 0; i <= 24; i++) {
+      const p = i / 24, e = p * p * (3 - 2 * p), w = Math.sin(p * Math.PI * 2) * (1 - p * .4);
+      kf.push({ transform: 'translate(' + (dx * e + Math.sin(p * Math.PI) * amp * .5) + 'px,' + (dy * e + w * amp) + 'px) rotate(' + (Math.sin(p * Math.PI * 2) * rot) + 'deg) scale(' + (1 + (s - 1) * e) + ')' });
+    }
+    return el.animate(kf, { duration: dur, delay: 400, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' });
+  }
+
+  let done = false;
+  function openHome() {
+    if (!assetsReady || done) return;
+    done = true;
+    window.__portfolioEntered = true;
+    window.dispatchEvent(new Event('portfolio:entered'));
+
+    const word = top.querySelector('.cover-word'), sign = top.querySelector('.cover-sign');
+    const fw = word.getBoundingClientRect();
+    const tw = document.querySelector('.mobile-logo').getBoundingClientRect();
+    root.classList.remove('cover-on'); root.classList.add('opening');
+    top.classList.add('moving');
+    sign.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }],
+      { duration: 650, easing: 'ease-in', fill: 'forwards' });
+    glide(word, fw, tw, 28, 0, 1500);
+    setTimeout(() => {
+      root.classList.add('home-ready'); root.classList.remove('opening');
+      cover.remove();
+      requestAnimationFrame(() => requestAnimationFrame(() => top.remove()));
+    }, 2300);
+  }
+
+  if (btn) btn.addEventListener('click', openHome);
+  cover.addEventListener('click', openHome);
+  top.querySelector('.cover-word').addEventListener('click', openHome);
+
+  // Swipe verso l'alto su touch (equivalente allo scroll del desktop)
+  let ty0 = 0;
+  window.addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchend', (e) => { if (ty0 - e.changedTouches[0].clientY > 40) openHome(); }, { passive: true });
+})();

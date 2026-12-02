@@ -2503,30 +2503,3 @@ html.opening .tear { opacity: 0; transition: opacity .25s; }
     cursor: pointer;
     color: var(--desk-text);
 }
-
-/* ==================================================
-   BLOCCO TEMPORANEO VERSIONE MOBILE
-   ================================================== */
-@media (max-width: 768px) {
-  body > * {
-    display: none !important;
-  }
-
-  body::before {
-    content: "Mobile version is currently under construction.\A Please open this portfolio on a desktop device.";
-    white-space: pre-line;
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 32px;
-    background: #F4EFE6;
-    color: #1A1A1A;
-    font-family: "Courier New", monospace;
-    font-size: 1rem;
-    line-height: 1.6;
-    z-index: 999999;
-  }
-}
