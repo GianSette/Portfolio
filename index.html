@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
-    if (window.innerWidth <= 768) {
+    const ENABLE_MOBILE = false; // <-- Metti true per testare il mobile, false per bloccarlo
+
+    if (ENABLE_MOBILE && window.innerWidth <= 768) {
         window.location.replace("mobile.html");
     }
     </script>
