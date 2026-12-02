@@ -1136,8 +1136,8 @@ window.PERSONAL_FOLDERS = {
   // Ruota verticale dei progetti: schede su un arco, si gira con trascinamento, rotella o frecce; la scheda al centro si apre
   function buildWorks() {
     // ===== IMPOSTAZIONI RUOTA: modifica solo questi valori (frazioni della larghezza dello schermo) =====
-    const CARD_W = .25;       // larghezza delle schede
-    const CARD_MAX = 440;     // larghezza massima in pixel
+    const CARD_W = .225;       // larghezza delle schede
+    const CARD_MAX = 395;     // larghezza massima in pixel
     const CARD_RATIO = 2 / 3; // altezza / larghezza (2/3 = rettangolo 3:2 orizzontale)
     const LEFT = .07;         // dove inizia il bordo sinistro della scheda selezionata
     const HIDDEN = 1 / 3;     // quanta parte delle schede laterali resta fuori dallo schermo a sinistra

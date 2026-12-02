@@ -2279,6 +2279,90 @@ html.opening .tear { opacity: 0; transition: opacity .25s; }
 }
 
 /* ==================================================
+   PROPORZIONI SCALATE AL 90% SU DESKTOP (100% ZOOM REALE)
+   ================================================== */
+@media (min-width: 769px) {
+  :root {
+    --about-text-size: clamp(1.08rem, 1.38vw, 1.5rem);
+    --contact-link-size: clamp(1.35rem, 1.7vw, 1.9rem);
+  }
+
+  /* 1. Riduce del ~10% i titoli e i padding dei pannelli */
+  #desk-panel[data-k="about-desktop"] .desk-panel-inner,
+  #desk-panel[data-k="works-desktop"] .desk-panel-inner {
+    padding: 44px 4vw 36px;
+  }
+
+  /* 2. Recent Works: tutto entra comodo sopra il bordo inferiore */
+  .works-grid {
+    min-height: calc(100vh - 88px);
+  }
+  .works-left .t-recent {
+    width: 88%;
+  }
+  .works-left .t-row {
+    width: 88%;
+    margin-top: 0.6vw;
+  }
+  #desk-panel .works-left .t-row .spin-me,
+  .works-left .spin-me {
+    width: 122px !important;
+    min-width: 122px !important;
+  }
+  .w-info {
+    margin-top: 1.5vw;
+  }
+  .w-t {
+    font-size: clamp(1.6rem, 2.3vw, 2.4rem);
+  }
+  .w-d {
+    margin: 0 0 0.75em;
+  }
+  .w-hint {
+    margin-top: 1.1em;
+    font-size: 0.88rem;
+  }
+
+  /* 3. Testimonials: titolo più compatto + dock centrale che non tocca "Write a review!" */
+  #desk-panel[data-k="testimonials-desktop"] .desk-panel-inner {
+    padding: 28px 2.8vw 0;
+  }
+  .t-testimonials {
+    width: min(1320px, 76vw);
+  }
+  .proj-dock {
+    width: min(680px, 62vw);
+  }
+  .proj-bar {
+    min-height: 48px;
+    padding: 10px 24px;
+  }
+  .proj-bar-author {
+    font-size: 0.94rem;
+  }
+  .sky-leave-link {
+    bottom: 18px;
+    right: 24px;
+    font-size: 0.88rem;
+    padding: 8px 16px;
+  }
+
+  /* 4. About & Contact: proporzioni al 90% */
+  .mx {
+    width: min(100%, 29.5vw);
+  }
+  .pic {
+    width: min(100%, 21.5vw);
+  }
+  .t-contact {
+    width: min(880px, 74vw);
+  }
+  .c-card {
+    padding: 18px 22px;
+  }
+}
+
+/* ==================================================
    BLOCCO TEMPORANEO VERSIONE MOBILE
    ================================================== */
 @media (max-width: 768px) {
