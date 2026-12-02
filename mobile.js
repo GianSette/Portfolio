@@ -62,17 +62,17 @@
   document.body.append(cover, top);
   root.classList.add('cover-on');
 
-  // ===== BLOB GOOEY SU CANVAS 2D (60 FPS SU MOBILE, ZERO LAG) =====
+// ===== BLOB GOOEY SU CANVAS 2D (COMPATIBILE SAFARI IOS + 60 FPS) =====
   const canvas = document.getElementById('cover-blobs-canvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   let cw = 0, ch = 0, blobAnimId = null;
+  const SCALE = 0.45;
 
   function resizeCanvas() {
     cw = window.innerWidth;
     ch = window.innerHeight;
-    // Risoluzione 0.5x per prestazioni istantanee su mobile (invisibile grazie al gooey)
-    canvas.width = Math.floor(cw * 0.5);
-    canvas.height = Math.floor(ch * 0.5);
+    canvas.width = Math.floor(cw * SCALE);
+    canvas.height = Math.floor(ch * SCALE);
     canvas.style.width = cw + 'px';
     canvas.style.height = ch + 'px';
     canvas.style.position = 'absolute';
@@ -84,15 +84,30 @@
 
   const blobs = Array.from({ length: 9 }, () => ({
     x: (Math.random() * 0.6 + 0.2) * cw,
-    y: (Math.random() * 0.75 + 0.12) * ch,
-    r: Math.random() * 26 + 32,
+    y: (Math.random() * 0.72 + 0.14) * ch,
+    r: Math.random() * 28 + 38,
     vx: (Math.random() - 0.5) * 0.45,
     vy: (Math.random() - 0.5) * 0.45
   }));
 
-  // Buffer offscreen per calcolare l'alpha threshold (effetto metaball netto senza alterare lo sfondo #F4EFE6)
+  // Pre-renderizziamo un singolo blob sfumato su una sprite offscreen (velocissimo su iOS!)
+  const SPRITE_SIZE = 128;
+  const sprite = document.createElement('canvas');
+  sprite.width = SPRITE_SIZE;
+  sprite.height = SPRITE_SIZE;
+  const sctx = sprite.getContext('2d');
+  const grad = sctx.createRadialGradient(
+    SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE * 0.12,
+    SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE * 0.5
+  );
+  grad.addColorStop(0, 'rgba(59, 110, 75, 1)');
+  grad.addColorStop(0.55, 'rgba(59, 110, 75, 0.65)');
+  grad.addColorStop(1, 'rgba(59, 110, 75, 0)');
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+
   const off = document.createElement('canvas');
-  const octx = off.getContext('2d');
+  const octx = off.getContext('2d', { willReadFrequently: true });
 
   function renderBlobs() {
     const w = canvas.width;
@@ -103,8 +118,67 @@
     }
 
     octx.clearRect(0, 0, w, h);
-    octx.filter = 'blur(11px)';
-    octx.fillStyle = '#3b6e4b';
+
+    for (let i = 0; i < blobs.length; i++) {
+      const b = blobs[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      if (b.x < cw * 0.15 || b.x > cw * 0.85) b.vx *= -1;
+      if (b.y < ch * 0.10 || b.y > ch * 0.86) b.vy *= -1;
+
+      const drawSize = b.r * 2.6 * SCALE;
+      octx.drawImage(
+        sprite,
+        b.x * SCALE - drawSize * 0.5,
+        b.y * SCALE - drawSize * 0.5,
+        drawSize,
+        drawSize
+      );
+    }
+
+    // Gooey metaball con anti-aliasing morbido (zero pixelatura!)
+    const img = octx.getImageData(0, 0, w, h);
+    const data = img.data;
+    const LOW = 115;
+    const HIGH = 138;
+
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3];
+      if (a <= LOW) {
+        data[i + 3] = 0;
+      } else {
+        data[i] = 59;     // #3b6e4b
+        data[i + 1] = 110;
+        data[i + 2] = 75;
+        if (a < HIGH) {
+          // Transizione morbida sul bordo (anti-aliasing)
+          const t = (a - LOW) / (HIGH - LOW);
+          data[i + 3] = Math.round(t * t * (3 - 2 * t) * 245);
+        } else {
+          data[i + 3] = 245;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    blobAnimId = requestAnimationFrame(renderBlobs);
+  }
+  blobAnimId = requestAnimationFrame(renderBlobs);
+
+  // Buffer offscreen per calcolare l'alpha threshold (effetto metaball netto senza alterare lo sfondo #F4EFE6)
+  const thresholdCanvas = document.createElement('canvas');
+  const thresholdCtx = thresholdCanvas.getContext('2d');
+
+  function renderBlobs() {
+    const w = canvas.width;
+    const h = canvas.height;
+    if (thresholdCanvas.width !== w || thresholdCanvas.height !== h) {
+      thresholdCanvas.width = w;
+      thresholdCanvas.height = h;
+    }
+
+    thresholdCtx.clearRect(0, 0, w, h);
+    thresholdCtx.filter = 'blur(11px)';
+    thresholdCtx.fillStyle = '#3b6e4b';
 
     for (let i = 0; i < blobs.length; i++) {
       const b = blobs[i];
@@ -113,14 +187,14 @@
       if (b.x < cw * 0.14 || b.x > cw * 0.86) b.vx *= -1;
       if (b.y < ch * 0.08 || b.y > ch * 0.88) b.vy *= -1;
 
-      octx.beginPath();
-      octx.arc(b.x * 0.5, b.y * 0.5, b.r * 0.5, 0, Math.PI * 2);
-      octx.fill();
+      thresholdCtx.beginPath();
+      thresholdCtx.arc(b.x * 0.5, b.y * 0.5, b.r * 0.5, 0, Math.PI * 2);
+      thresholdCtx.fill();
     }
-    octx.filter = 'none';
+    thresholdCtx.filter = 'none';
 
     // Threshold alpha identico a feColorMatrix 25 -10
-    const img = octx.getImageData(0, 0, w, h);
+    const img = thresholdCtx.getImageData(0, 0, w, h);
     const data = img.data;
     for (let i = 0; i < data.length; i += 4) {
       const a = data[i + 3];
