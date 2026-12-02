@@ -2363,6 +2363,148 @@ html.opening .tear { opacity: 0; transition: opacity .25s; }
 }
 
 /* ==================================================
+   COOKIES POLICY
+   ================================================== */
+   /* LINK PRIVACY / COOKIE IN BASSO A DESTRA */
+.desktop-cookie-link {
+    position: absolute;
+    bottom: 29px;
+    right: 24px;
+    z-index: 15;
+    font-family: 'Averia Serif Libre', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: rgba(28, 30, 28, 0.45);
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: color 0.25s ease;
+}
+.desktop-cookie-link:hover {
+    color: rgba(28, 30, 28, 0.9);
+    text-decoration: underline;
+}
+
+/* BANNER COOKIE MINIMALE (STILE PORTFOLIO) */
+#cookie-banner {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    max-width: 380px;
+    background-color: var(--desk-bg);
+    color: var(--desk-text);
+    border: 1.5px solid var(--desk-text);
+    box-shadow: 6px 6px 0 var(--desk-blob);
+    padding: 18px 20px;
+    z-index: 2500;
+    font-family: 'Averia Serif Libre', serif;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+}
+#cookie-banner.visible {
+    display: flex;
+    animation: cookieSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes cookieSlideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.cookie-text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+.cookie-more-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-style: italic;
+    font-size: inherit;
+    color: var(--desk-blob);
+    text-decoration: underline;
+    cursor: pointer;
+}
+.cookie-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+.cookie-btn {
+    font-family: 'Averia Serif Libre', serif;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border: 1.5px solid var(--desk-text);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.cookie-btn.essential {
+    background: transparent;
+    color: var(--desk-text);
+}
+.cookie-btn.essential:hover {
+    background: rgba(28, 30, 28, 0.08);
+}
+.cookie-btn.accept {
+    background: var(--desk-text);
+    color: var(--desk-bg);
+}
+.cookie-btn.accept:hover {
+    background: var(--desk-blob);
+    border-color: var(--desk-blob);
+}
+
+/* MODALE INFORMATIVA COOKIE & PRIVACY */
+#cookie-policy-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 30, 28, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+#cookie-policy-modal.active {
+    display: flex;
+}
+.cookie-modal-box {
+    background: var(--desk-bg);
+    color: var(--desk-text);
+    border: 1.5px solid var(--desk-text);
+    box-shadow: 8px 8px 0 var(--desk-blob);
+    max-width: 520px;
+    width: 100%;
+    padding: 28px 30px;
+    position: relative;
+    line-height: 1.55;
+    font-size: 0.95rem;
+}
+.cookie-modal-box h3 {
+    margin: 0 0 12px 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+.cookie-modal-box p {
+    margin: 0 0 10px 0;
+}
+.cookie-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
+    color: var(--desk-text);
+}
+
+/* ==================================================
    BLOCCO TEMPORANEO VERSIONE MOBILE
    ================================================== */
 @media (max-width: 768px) {

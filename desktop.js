@@ -2178,3 +2178,42 @@ window.PERSONAL_FOLDERS = {
     nbOverlay.classList.add('active');
   };
 })();
+
+// GESTIONE COOKIE BANNER E INFORMATIVA
+(function () {
+    const banner = document.getElementById('cookie-banner');
+    const modal = document.getElementById('cookie-policy-modal');
+    const STORAGE_KEY = 'gf_portfolio_cookie_consent';
+
+    function showBannerIfNeeded() {
+        if (!localStorage.getItem(STORAGE_KEY)) {
+            banner.classList.add('visible');
+        }
+    }
+
+    // Mostra il banner solo dopo l'apertura della copertina
+    if (window.__portfolioEntered === true) {
+        setTimeout(showBannerIfNeeded, 1200);
+    } else {
+        window.addEventListener('portfolio:entered', () => {
+            setTimeout(showBannerIfNeeded, 1800);
+        }, { once: true });
+    }
+
+    function saveChoice(value) {
+        localStorage.setItem(STORAGE_KEY, value);
+        banner.classList.remove('visible');
+    }
+
+    document.getElementById('cookie-accept').addEventListener('click', () => saveChoice('all'));
+    document.getElementById('cookie-essential').addEventListener('click', () => saveChoice('essential'));
+
+    // Apertura/chiusura modale informativo dal link in basso a destra o dal banner
+    const openModal = () => modal.classList.add('active');
+    const closeModal = () => modal.classList.remove('active');
+
+    document.getElementById('open-cookie-policy').addEventListener('click', openModal);
+    document.getElementById('banner-read-policy').addEventListener('click', openModal);
+    document.getElementById('close-cookie-policy').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+})();
