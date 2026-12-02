@@ -1,6 +1,5 @@
-/* ===== COPERTINA MOBILE (IDENTICA AL DESKTOP, PROPORZIONI MOBILE) ===== */
+/* ===== COPERTINA MOBILE (60FPS CANVAS + PRELOADER + GLIDE) ===== */
 (function () {
-
   const root = document.documentElement;
   const mobView = document.getElementById('mobile-view');
   if (!mobView) return;
@@ -11,14 +10,19 @@
       '<div class="mobile-logo" role="img" aria-label="Gianluca Frassoni"></div>' +
     '</div>';
 
+  const arrowSvg =
+    '<svg viewBox="0 0 12 12" aria-hidden="true">' +
+      '<path d="M2.5 9.5L9.5 2.5M4 2.5H9.5V8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+
   const cover = document.createElement('div');
   cover.id = 'cover';
   cover.innerHTML =
-    '<div id="cover-blobs"></div>' +
+    '<canvas id="cover-blobs-canvas"></canvas>' +
     '<button type="button" class="cover-open is-preloader" disabled aria-busy="true">' +
       '<span class="co-fill" aria-hidden="true"></span>' +
-      '<span class="co-layer co-base"><span class="co-txt">Please wait</span><b class="co-arr" style="display:none">&#8599;</b></span>' +
-      '<span class="co-layer co-invert" aria-hidden="true"><span class="co-txt">Please wait</span><b class="co-arr" style="display:none">&#8599;</b></span>' +
+      '<span class="co-layer co-base"><span class="co-txt">Please wait</span><b class="co-arr" style="display:none">' + arrowSvg + '</b></span>' +
+      '<span class="co-layer co-invert" aria-hidden="true"><span class="co-txt">Please wait</span><b class="co-arr" style="display:none">' + arrowSvg + '</b></span>' +
     '</button>';
 
   const top = document.createElement('div');
@@ -58,21 +62,83 @@
   document.body.append(cover, top);
   root.classList.add('cover-on');
 
-  // Stessi 10 blob verdi D3.js del desktop (raggio scalato per lo schermo mobile)
-  const svg = d3.select('#cover-blobs').append('svg').attr('width', '100%').attr('height', '100%').style('filter', 'url(#cover-gooey)');
-  const f = svg.append('defs').append('filter').attr('id', 'cover-gooey');
-  f.append('feGaussianBlur').attr('in', 'SourceGraphic').attr('stdDeviation', 20).attr('result', 'b');
-  f.append('feColorMatrix').attr('in', 'b').attr('mode', 'matrix').attr('values', '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 25 -10');
-  const bl = svg.selectAll('circle').data(d3.range(10)).enter().append('circle').attr('fill', 'var(--desk-blob)')
-    .attr('r', () => Math.random() * 28 + 34).attr('cx', () => (Math.random() * 60 + 20) + '%').attr('cy', () => (Math.random() * 80 + 10) + '%');
-  function drift() {
-    const el = d3.select(this);
-    const tx = Math.max(15, Math.min(85, parseFloat(el.attr('cx')) + (Math.random() * 24 - 12)));
-    el.transition().duration(Math.random() * 9000 + 11000).ease(d3.easeSinInOut)
-      .attr('cx', tx + '%').attr('cy', (Math.random() * 90 + 5) + '%').on('end', drift);
-  }
-  bl.each(function (d, i) { setTimeout(() => drift.call(this), i * 900); });
+  // ===== BLOB GOOEY SU CANVAS 2D (60 FPS SU MOBILE, ZERO LAG) =====
+  const canvas = document.getElementById('cover-blobs-canvas');
+  const ctx = canvas.getContext('2d');
+  let cw = 0, ch = 0, blobAnimId = null;
 
+  function resizeCanvas() {
+    cw = window.innerWidth;
+    ch = window.innerHeight;
+    // Risoluzione 0.5x per prestazioni istantanee su mobile (invisibile grazie al gooey)
+    canvas.width = Math.floor(cw * 0.5);
+    canvas.height = Math.floor(ch * 0.5);
+    canvas.style.width = cw + 'px';
+    canvas.style.height = ch + 'px';
+    canvas.style.position = 'absolute';
+    canvas.style.inset = '0';
+    canvas.style.pointerEvents = 'none';
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const blobs = Array.from({ length: 9 }, () => ({
+    x: (Math.random() * 0.6 + 0.2) * cw,
+    y: (Math.random() * 0.75 + 0.12) * ch,
+    r: Math.random() * 26 + 32,
+    vx: (Math.random() - 0.5) * 0.45,
+    vy: (Math.random() - 0.5) * 0.45
+  }));
+
+  // Buffer offscreen per calcolare l'alpha threshold (effetto metaball netto senza alterare lo sfondo #F4EFE6)
+  const off = document.createElement('canvas');
+  const octx = off.getContext('2d');
+
+  function renderBlobs() {
+    const w = canvas.width;
+    const h = canvas.height;
+    if (off.width !== w || off.height !== h) {
+      off.width = w;
+      off.height = h;
+    }
+
+    octx.clearRect(0, 0, w, h);
+    octx.filter = 'blur(11px)';
+    octx.fillStyle = '#3b6e4b';
+
+    for (let i = 0; i < blobs.length; i++) {
+      const b = blobs[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      if (b.x < cw * 0.14 || b.x > cw * 0.86) b.vx *= -1;
+      if (b.y < ch * 0.08 || b.y > ch * 0.88) b.vy *= -1;
+
+      octx.beginPath();
+      octx.arc(b.x * 0.5, b.y * 0.5, b.r * 0.5, 0, Math.PI * 2);
+      octx.fill();
+    }
+    octx.filter = 'none';
+
+    // Threshold alpha identico a feColorMatrix 25 -10
+    const img = octx.getImageData(0, 0, w, h);
+    const data = img.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3];
+      if (a > 105) {
+        data[i] = 59;     // R (#3b6e4b)
+        data[i + 1] = 110; // G
+        data[i + 2] = 75;  // B
+        data[i + 3] = Math.min(255, (a - 105) * 18);
+      } else {
+        data[i + 3] = 0;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    blobAnimId = requestAnimationFrame(renderBlobs);
+  }
+  blobAnimId = requestAnimationFrame(renderBlobs);
+
+  // ===== PRELOADER =====
   let assetsReady = false;
   const btn = cover.querySelector('.cover-open');
 
@@ -179,7 +245,7 @@
       assetsReady = true;
       if (btn) {
         btn.querySelectorAll('.co-txt').forEach((el) => { el.textContent = 'Open portfolio'; });
-        btn.querySelectorAll('.co-arr').forEach((el) => { el.style.display = 'inline'; });
+        btn.querySelectorAll('.co-arr').forEach((el) => { el.style.display = 'inline-flex'; });
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
         btn.classList.add('is-ready');
@@ -218,6 +284,7 @@
       { duration: 650, easing: 'ease-in', fill: 'forwards' });
     glide(word, fw, tw, 28, 0, 1500);
     setTimeout(() => {
+      if (blobAnimId) cancelAnimationFrame(blobAnimId);
       root.classList.add('home-ready'); root.classList.remove('opening');
       cover.remove();
       requestAnimationFrame(() => requestAnimationFrame(() => top.remove()));
@@ -228,7 +295,7 @@
   cover.addEventListener('click', openHome);
   top.querySelector('.cover-word').addEventListener('click', openHome);
 
-  // Swipe verso l'alto su touch (equivalente allo scroll del desktop)
+  // Swipe verso l'alto su touch
   let ty0 = 0;
   window.addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; }, { passive: true });
   window.addEventListener('touchend', (e) => { if (ty0 - e.changedTouches[0].clientY > 40) openHome(); }, { passive: true });

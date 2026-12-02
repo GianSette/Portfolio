@@ -40,10 +40,13 @@ html:not(.cover-on) #cover {
 
 #cover-blobs {
     position: absolute;
-    inset: 0;
+    inset: -30px; /* margine extra per evitare bordi tagliati dal blur */
     z-index: 1;
     pointer-events: none;
-    opacity: 0.95;
+    background-color: var(--desk-bg);
+    filter: blur(18px) contrast(26);
+    transform: translateZ(0);
+    will-change: transform;
 }
 
 /* Pulsante Preloader compatto ed italic */
@@ -204,4 +207,15 @@ html:not(.cover-on) #cover {
     mask-size: 100% auto;
     mask-repeat: no-repeat;
     mask-position: left top;
+}
+
+/*Fix emoji freccia su mobile*/
+.co-arr svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    fill: none;
+    vertical-align: middle;
+    display: inline-block;
 }
