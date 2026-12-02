@@ -4,9 +4,16 @@ window.PERSONAL_FOLDERS = {
     description: 'All artworks in this collection are fan-made projects created as personal Photoshop and graphic design practice; the artists are in no way affiliated with me.',
     stickerImg: 'Personal/sticker-music.png',
     prints: [
-      { src: 'Personal/music-1.jpg', caption: 'Vinyl sleeve concept #1' },
-      { src: 'Personal/music-2.jpg', caption: 'Live gig poster study' },
-      { src: 'Personal/music-3.jpg', caption: 'Tracklist & typography sheet' }
+      { src: 'PP/68.jpg'},
+      { src: 'PP/ChiagneAncora.jpg'},
+      { src: 'PP/Gianni.jpg'},
+      { src: 'PP/Interlude.jpg'},
+      { src: 'PP/Madman.jpg'},
+      { src: 'PP/OfflineBitch.jpg', caption: 'Client project: cover for his playlist on Spotify' },
+      { src: 'PP/ParanoiaMia.jpg'},
+      { src: 'PP/Svuotatasche.jpg'},
+      { src: 'PP/Tesla.jpg'},
+      { src: 'PP/Ulisse.jpg'}
     ]
   },
   veleno: {
@@ -14,9 +21,8 @@ window.PERSONAL_FOLDERS = {
     description: 'A fan-made collaborative zine dedicated to Poison-type Pokémon, organized and curated by @ragnoeremita.',
     stickerImg: 'Personal/sticker-veleno.png',
     prints: [
-      { src: 'Personal/veleno-1.jpg', caption: 'VelenoZine — Issue #01 Cover' },
-      { src: 'Personal/veleno-2.jpg', caption: 'Editorial spread & collage' },
-      { src: 'Personal/veleno-3.jpg', caption: 'Back cover print proof' }
+      { src: 'Misc/Alolan grimer 1.jpeg', caption: 'Other photo of the Alolan Grimer' },
+      { src: 'Misc/Alolan Grimer 2.jpeg', caption: 'Photo ended on the fanzine' }
     ]
   }
 };
